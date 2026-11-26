@@ -10,45 +10,130 @@
     :root {
       --bg: #050a0f;
       --card: #0c1622;
-      --accent: #00e5ff;
-      --text: #e6f7ff;
+      --accent: #00ffff;
+      --secondary: #7cc4fa;
+      --card-inner: #061320;
+      --btn-inner: #0a1e32;
+      --border-inner: #163859;
+      --text: #d8ffff;
       --muted: #7f9bb3;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0; padding: 16px; background: var(--bg); color: var(--text);
-      max-width: 480px; margin-inline: auto;
+      margin: 0; padding: 14px; background: var(--bg); color: var(--text);
+      max-width: 440px; margin-inline: auto;
     }
     header {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
-    h1 { margin: 0; font-size: 1.3rem; letter-spacing: 1px; color: var(--accent); }
+    h1 { margin: 0; font-size: 1.2rem; letter-spacing: 1px; color: var(--accent); }
     .card {
       background: var(--card); border: 1px solid #182b40; border-radius: 14px;
-      padding: 14px; margin-bottom: 14px;
+      padding: 12px; margin-bottom: 12px;
     }
     .card h2 {
-      margin: 0 0 10px; font-size: 0.85rem; text-transform: uppercase;
+      margin: 0 0 10px; font-size: 0.78rem; text-transform: uppercase;
       letter-spacing: 1px; color: var(--muted);
     }
     button {
-      background: #13263a; color: var(--text); border: 1px solid #224263;
-      border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; font-weight: 600;
-      cursor: pointer;
+      background: #13263a; color: #e6f7ff; border: 1px solid #224263;
+      border-radius: 10px; padding: 10px 10px; font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: 0.15s;
     }
     button.primary { background: var(--accent); color: #00131a; border: none; }
     button.danger { background: #3b1219; border-color: #70202e; color: #ff8095; }
-    button:active { transform: scale(0.98); }
+    button:active { transform: scale(0.97); }
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     input {
-      width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px;
-      border: 1px solid #224263; background: #071019; color: var(--text);
-      font-size: 0.95rem;
+      width: 100%; padding: 9px 10px; margin-bottom: 8px; border-radius: 8px;
+      border: 1px solid #224263; background: #071019; color: #e6f7ff;
+      font-size: 0.9rem;
     }
     .status-bar {
-      font-size: 0.82rem; color: var(--muted); display: flex;
+      font-size: 0.8rem; color: var(--muted); display: flex;
       justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    }
+
+    /* --- 320x240 REX DISPLAY SIMULATOR --- */
+    .rex-screen-wrap {
+      display: flex; justify-content: center; margin-bottom: 12px;
+    }
+    .rex-screen {
+      width: 320px; height: 240px; background: #000000;
+      border: 2px solid var(--accent); border-radius: 10px;
+      position: relative; overflow: hidden;
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+    .rex-clock {
+      position: absolute; left: 12px; top: 6px;
+      font-size: 26px; font-weight: 700; color: #ffffff; line-height: 1;
+    }
+    .rex-date {
+      position: absolute; left: 12px; top: 36px;
+      font-size: 10px; font-weight: 600; color: var(--secondary);
+    }
+    .rex-net-badge {
+      position: absolute; left: 194px; top: 8px; width: 114px; height: 42px;
+      background: var(--card-inner); border: 1px solid var(--border-inner);
+      border-radius: 8px;
+    }
+    .rex-net-dot {
+      position: absolute; left: 8px; top: 9px; width: 8px; height: 8px;
+      border-radius: 50%; background: #ff9e00;
+    }
+    .rex-net-title {
+      position: absolute; left: 21px; top: 6px;
+      font-size: 10px; font-weight: 700; color: #ff9e00;
+    }
+    .rex-net-sub {
+      position: absolute; left: 8px; top: 22px;
+      font-size: 10px; color: #9fb3c8;
+    }
+    /* Buddy Eyes */
+    .rex-buddy {
+      position: absolute; left: 50%; top: 64px; transform: translateX(-50%);
+      width: 180px; height: 76px; display: flex; justify-content: center;
+      align-items: center; gap: 34px;
+    }
+    .rex-eye {
+      width: 44px; height: 52px; border-radius: 14px;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      transition: all 0.2s ease;
+    }
+    .rex-eye.blink { height: 6px; border-radius: 4px; }
+    .rex-eye.happy { height: 28px; border-radius: 22px 22px 6px 6px; transform: translateY(-4px); }
+    .rex-eye.alert { background: #ff3b5c; box-shadow: 0 0 14px #ff3b5c; height: 56px; }
+
+    /* Status Strip */
+    .rex-status-card {
+      position: absolute; left: 12px; top: 150px; width: 296px; height: 38px;
+      background: var(--card-inner); border: 1px solid var(--border-inner);
+      border-radius: 8px;
+    }
+    .rex-status-tag {
+      position: absolute; left: 10px; top: 4px;
+      font-size: 10px; font-weight: 700; color: var(--accent);
+    }
+    .rex-status-msg {
+      position: absolute; left: 10px; top: 19px; width: 276px;
+      font-size: 10px; color: var(--text); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    /* Bottom 6 Nav Buttons */
+    .rex-nav {
+      position: absolute; left: 7px; top: 196px; display: flex; gap: 3px;
+    }
+    .rex-nav-btn {
+      width: 48px; height: 36px; background: var(--btn-inner);
+      border: 1px solid var(--accent); border-radius: 8px;
+      color: var(--text); font-size: 10px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .log-line {
+      font-family: monospace; font-size: 0.74rem; color: var(--secondary);
+      margin-top: 6px; word-break: break-all;
     }
   </style>
 </head>
@@ -58,6 +143,39 @@
     <button id="connectBtn" class="primary" onclick="connectRex()">Connect BLE</button>
   </header>
 
+  <!-- LIVE 320x240 REX DISPLAY MIRROR -->
+  <div class="rex-screen-wrap">
+    <div class="rex-screen" id="rexScreen">
+      <div class="rex-clock" id="simClock">12:00</div>
+      <div class="rex-date" id="simDate">AM FRIDAY, 27 NOVEMBER</div>
+
+      <div class="rex-net-badge">
+        <div class="rex-net-dot" id="simNetDot"></div>
+        <div class="rex-net-title" id="simNetTitle">OFFLINE</div>
+        <div class="rex-net-sub" id="simNetSub">BLE Ready</div>
+      </div>
+
+      <div class="rex-buddy">
+        <div class="rex-eye" id="eyeL"></div>
+        <div class="rex-eye" id="eyeR"></div>
+      </div>
+
+      <div class="rex-status-card">
+        <div class="rex-status-tag" id="simTag">THEME // CYBER CYAN</div>
+        <div class="rex-status-msg" id="simMsg">Hello, Rez... Ready when you are.</div>
+      </div>
+
+      <div class="rex-nav">
+        <div class="rex-nav-btn">SYS</div>
+        <div class="rex-nav-btn">MODES</div>
+        <div class="rex-nav-btn">POMO</div>
+        <div class="rex-nav-btn">GAME</div>
+        <div class="rex-nav-btn">ALRT</div>
+        <div class="rex-nav-btn">SET</div>
+      </div>
+    </div>
+  </div>
+
   <div class="card">
     <div class="status-bar">
       <span>Link: <strong id="bleState">Disconnected</strong></span>
@@ -65,15 +183,16 @@
       <span>IP: <strong id="ipState">—</strong></span>
       <span>Heap: <strong id="heapState">—</strong></span>
     </div>
+    <div class="log-line" id="bleLog">Ready. Tap Connect BLE to link REX-WATCH.</div>
   </div>
 
   <div class="card">
-    <h2>UI Theme</h2>
+    <h2>UI Theme (Live Preview + Flash Save)</h2>
     <div class="grid">
-      <button onclick="sendRex({t:'rex',cmd:'theme',arg:'cyan'})">Cyber Cyan</button>
-      <button onclick="sendRex({t:'rex',cmd:'theme',arg:'mint'})">Mint Matrix</button>
-      <button onclick="sendRex({t:'rex',cmd:'theme',arg:'amber'})">Amber Terminal</button>
-      <button onclick="sendRex({t:'rex',cmd:'theme',arg:'crimson'})">Crimson Ops</button>
+      <button onclick="setTheme('cyan')">Cyber Cyan</button>
+      <button onclick="setTheme('mint')">Mint Matrix</button>
+      <button onclick="setTheme('amber')">Amber Terminal</button>
+      <button onclick="setTheme('crimson')">Crimson Ops</button>
     </div>
   </div>
 
@@ -90,8 +209,8 @@
   <div class="card">
     <h2>Buddy & Quick Actions</h2>
     <div class="grid">
-      <button onclick="sendRex({t:'rex',cmd:'emote',arg:'happy'})">Happy Emote</button>
-      <button onclick="sendRex({t:'rex',cmd:'emote',arg:'alert'})">Alert Emote</button>
+      <button onclick="triggerEmote('happy')">Happy Emote</button>
+      <button onclick="triggerEmote('alert')">Alert Emote</button>
       <button onclick="syncClock()">Sync Phone Clock</button>
       <button onclick="sendRex({t:'rex',cmd:'ping'})">Ping REX</button>
       <button onclick="sendRex({t:'rex',cmd:'get_state'})">Refresh Status</button>
@@ -113,6 +232,57 @@
       navigator.serviceWorker.register('./sw.js');
     }
 
+    const THEMES = {
+      cyan:    { name: 'Cyber Cyan',     accent: '#00ffff', secondary: '#7cc4fa', cardInner: '#061320', btnInner: '#0a1e32', borderInner: '#163859', text: '#d8ffff' },
+      mint:    { name: 'Mint Matrix',    accent: '#00ff9c', secondary: '#6ee7b7', cardInner: '#041710', btnInner: '#08261b', borderInner: '#144d36', text: '#d1fae5' },
+      amber:   { name: 'Amber Terminal', accent: '#ffb000', secondary: '#fcd34d', cardInner: '#1a1003', btnInner: '#291905', borderInner: '#5c3a08', text: '#fef3c7' },
+      crimson: { name: 'Crimson Ops',    accent: '#ff3b5c', secondary: '#fda4af', cardInner: '#1a060a', btnInner: '#290a10', borderInner: '#5e1624', text: '#ffe4e6' }
+    };
+
+    function applyPreviewTheme(id) {
+      const t = THEMES[id] || THEMES.cyan;
+      const r = document.documentElement.style;
+      r.setProperty('--accent', t.accent);
+      r.setProperty('--secondary', t.secondary);
+      r.setProperty('--card-inner', t.cardInner);
+      r.setProperty('--btn-inner', t.btnInner);
+      r.setProperty('--border-inner', t.borderInner);
+      r.setProperty('--text', t.text);
+      document.getElementById('simTag').textContent = 'THEME // ' + t.name.toUpperCase();
+      document.getElementById('simMsg').textContent = 'Theme: ' + t.name;
+    }
+
+    function updateSimClock() {
+      const now = new Date();
+      let h = now.getHours();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+      const months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+      document.getElementById('simClock').textContent = `${h}:${m}`;
+      document.getElementById('simDate').textContent = `${ampm} ${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+    }
+    setInterval(updateSimClock, 1000);
+    updateSimClock();
+
+    // Natural Buddy Blink
+    setInterval(() => {
+      const eL = document.getElementById('eyeL');
+      const eR = document.getElementById('eyeR');
+      if (eL.classList.contains('alert')) return;
+      eL.classList.add('blink'); eR.classList.add('blink');
+      setTimeout(() => { eL.classList.remove('blink'); eR.classList.remove('blink'); }, 140);
+    }, 3800);
+
+    function setSimEyeMood(mood) {
+      const eL = document.getElementById('eyeL');
+      const eR = document.getElementById('eyeR');
+      eL.className = 'rex-eye ' + mood;
+      eR.className = 'rex-eye ' + mood;
+      setTimeout(() => { eL.className = 'rex-eye'; eR.className = 'rex-eye'; }, 2200);
+    }
+
     const NUS_SVC = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
     const NUS_RX  = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
     const NUS_TX  = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
@@ -120,6 +290,10 @@
     let rxChar = null;
     const enc = new TextEncoder();
     const dec = new TextDecoder();
+
+    function logBle(msg) {
+      document.getElementById('bleLog').textContent = msg;
+    }
 
     async function connectRex() {
       try {
@@ -129,7 +303,12 @@
         });
         dev.addEventListener('gattserverdisconnected', () => {
           document.getElementById('bleState').textContent = 'Disconnected';
+          document.getElementById('simNetDot').style.background = '#ff9e00';
+          document.getElementById('simNetTitle').textContent = 'OFFLINE';
+          document.getElementById('simNetTitle').style.color = '#ff9e00';
+          document.getElementById('simNetSub').textContent = 'BLE Ready';
           rxChar = null;
+          logBle('Disconnected from REX-WATCH.');
         });
         const server = await dev.gatt.connect();
         const svc = await server.getPrimaryService(NUS_SVC);
@@ -138,6 +317,7 @@
         await txChar.startNotifications();
         txChar.addEventListener('characteristicvaluechanged', e => {
           const raw = dec.decode(e.target.value).trim();
+          logBle('RX <- ' + raw);
           try {
             const data = JSON.parse(raw);
             if (data.t === 'state') {
@@ -145,11 +325,18 @@
               document.getElementById('ipState').textContent = data.ip;
               document.getElementById('heapState').textContent = data.heap + ' KB';
               if (data.ssid) document.getElementById('ssidInput').value = data.ssid;
+              if (data.theme) applyPreviewTheme(data.theme);
+              document.getElementById('simNetSub').textContent = data.wifi ? 'Wi-Fi + BLE' : 'BLE Linked';
             }
           } catch (_) {}
         });
 
         document.getElementById('bleState').textContent = 'Connected';
+        document.getElementById('simNetDot').style.background = '#00ff9c';
+        document.getElementById('simNetTitle').textContent = 'ONLINE';
+        document.getElementById('simNetTitle').style.color = '#00ff9c';
+        document.getElementById('simNetSub').textContent = 'BLE Linked';
+        setSimEyeMood('happy');
         await sendRex({ t: 'rex', cmd: 'get_state' });
       } catch (err) {
         alert('BLE Error: ' + err.message);
@@ -158,26 +345,53 @@
 
     async function sendRex(obj) {
       if (!rxChar) return alert('Tap Connect BLE first.');
-      const payload = enc.encode(JSON.stringify(obj) + '\n');
-      await rxChar.writeValueWithoutResponse(payload);
+      const str = JSON.stringify(obj) + '\n';
+      const payload = enc.encode(str);
+      logBle('TX -> ' + str.trim());
+      try {
+        if (rxChar.properties.write) {
+          await rxChar.writeValueWithResponse(payload);
+        } else {
+          await rxChar.writeValueWithoutResponse(payload);
+        }
+      } catch (e) {
+        logBle('Write error: ' + e.message);
+      }
+    }
+
+    function setTheme(id) {
+      applyPreviewTheme(id);
+      setSimEyeMood('happy');
+      sendRex({ t: 'rex', cmd: 'theme', arg: id });
+    }
+
+    function triggerEmote(mood) {
+      setSimEyeMood(mood);
+      sendRex({ t: 'rex', cmd: 'emote', arg: mood });
     }
 
     function saveWifi() {
       const ssid = document.getElementById('ssidInput').value.trim();
       const pass = document.getElementById('passInput').value;
       if (!ssid) return alert('Enter an SSID first.');
+      document.getElementById('simTag').textContent = 'WIFI SAVED';
+      document.getElementById('simMsg').textContent = 'Connecting to ' + ssid + '...';
       sendRex({ t: 'rex', cmd: 'wifi', ssid, pass });
     }
 
     function syncClock() {
       const ts = Math.floor(Date.now() / 1000);
       const tz = Math.round(-new Date().getTimezoneOffset() / 60);
+      document.getElementById('simTag').textContent = 'TIME SYNC';
+      document.getElementById('simMsg').textContent = 'Clock synced with Galaxy A13';
       sendRex({ t: 'time', ts, tz });
     }
 
     function sendBanner(cmd) {
       const arg = document.getElementById('bannerInput').value.trim();
       if (!arg) return;
+      document.getElementById('simTag').textContent = cmd === 'status' ? 'PHONE CMD' : 'NOTE';
+      document.getElementById('simMsg').textContent = arg;
       sendRex({ t: 'rex', cmd, arg });
     }
   </script>
