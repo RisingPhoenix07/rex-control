@@ -142,13 +142,13 @@
       background: var(--buddy-bg); opacity: 0; z-index: 3;
     }
     .rex-eye {
-      width: 62px; height: 50px; border-radius: 18px;
+      width: 60px; height: 50px; border-radius: 18px;
       background: var(--text); border: 2px solid var(--accent);
       position: relative; overflow: hidden;
     }
     .rex-pupil {
       width: 18px; height: 18px; border-radius: 50%;
-      background: #051324; position: absolute; top: 16px; left: 22px;
+      background: #051324; position: absolute; top: 16px; left: 21px;
     }
     .rex-pupil::before {
       content: ""; width: 5px; height: 5px; border-radius: 50%;
@@ -227,7 +227,9 @@
       position: absolute; color: #7cc4fa; font-weight: 800;
       display: none; pointer-events: none;
     }
-    .mood-sleepy .rex-zzz { display: block; animation: zzzFloat 2.4s ease-out infinite; }
+    .mood-sleepy .rex-zzz, .mood-sleep .rex-zzz {
+      display: block; animation: zzzFloat 2.4s ease-out infinite;
+    }
     .rex-zzz.z1 { left: 214px; top: 42px; font-size: 11px; animation-delay: 0s; }
     .rex-zzz.z2 { left: 224px; top: 38px; font-size: 12px; animation-delay: 0.8s; }
     .rex-zzz.z3 { left: 234px; top: 34px; font-size: 14px; animation-delay: 1.6s; }
@@ -313,6 +315,12 @@
 
     .mood-sleepy .rex-eye { height: 16px; border-color: #2a9fff; }
     .mood-sleepy .rex-mouth { width: 22px; height: 8px; border-color: #2a9fff; }
+
+    .mood-sleep .rex-eye {
+      height: 10px; border-radius: 6px; border-color: #2a9fff; background: #102a45;
+    }
+    .mood-sleep .rex-pupil { opacity: 0; }
+    .mood-sleep .rex-mouth { width: 20px; height: 8px; border-color: #2a9fff; }
 
     .mood-alert .rex-eye { width: 66px; height: 56px; border-color: #ffffff; background: #ffffff; }
     .mood-alert .rex-mouth { width: 15px; height: 15px; border: 3px solid #ffffff; border-radius: 50%; }
@@ -458,8 +466,8 @@
 
       <div class="rex-bottom-bar">
         <div class="rex-status-card">
-          <div class="rex-status-tag" id="simStatusTag">CALM // PET ME</div>
-          <div class="rex-status-msg" id="simStatusMsg">Hello, Rez. Tap REX to pet.</div>
+          <div class="rex-status-tag" id="simStatusTag">IDLE // OPTIMIZED</div>
+          <div class="rex-status-msg" id="simStatusMsg">All links synced, Rez.</div>
         </div>
         <button class="rex-menu-btn" onclick="toggleRexMenu()" title="Menu">☰</button>
       </div>
@@ -476,7 +484,7 @@
       <div class="tele-item"><span>Free Heap</span><strong id="heapState">—</strong></div>
       <div class="tele-item"><span>Uptime</span><strong id="uptimeState">—</strong></div>
       <div class="tele-item"><span>Active Page</span><strong id="pageState">HOME</strong></div>
-      <div class="tele-item"><span>Buddy Mood</span><strong id="moodState">CALM</strong></div>
+      <div class="tele-item"><span>Buddy Mood</span><strong id="moodState">IDLE</strong></div>
       <div class="tele-item"><span>Study Prop</span><strong id="propState">BOOK</strong></div>
       <div class="tele-item"><span>Pomodoro</span><strong id="pomoState">IDLE (25:00)</strong></div>
       <div class="tele-item"><span>Unread Alerts</span><strong id="alertState">0</strong></div>
@@ -537,12 +545,13 @@
     </div>
   </div>
 
-  <!-- PET & ALL 12 MOODS -->
+  <!-- PET & ALL MOODS (INCLUDING IDLE & SLEEP) -->
   <div class="card">
-    <h2>Pet & Moods (All 12 States)</h2>
+    <h2>Pet & Moods (Idle, Sleep & Emotions)</h2>
     <div class="grid-3">
       <button class="primary" onclick="petRex()">♥ Pet REX</button>
-      <button onclick="setMood('calm')">Calm</button>
+      <button onclick="setMood('idle')">Idle</button>
+      <button onclick="setMood('sleep')">Sleep</button>
       <button onclick="setMood('happy')">Happy</button>
       <button onclick="setMood('bored')">Bored</button>
       <button onclick="setMood('angry')">Angry</button>
@@ -615,28 +624,31 @@
     };
 
     const MOOD_INFO = {
-      calm:     ['CALM // PET ME',   'Watching over you.'],
-      happy:    ['HAPPY // PURRING', 'REX loves the head pats!'],
-      bored:    ['BORED',            'Looking for something to do...'],
-      angry:    ['ANGRY',            'Grumpy! Pet me to calm down.'],
-      hungry:   ['HUNGRY',           'Low energy... need snacks!'],
-      sad:      ['SAD',              'Feeling a bit lonely... tap me.'],
-      sleepy:   ['SLEEPY',           'Dozing off... Zzz'],
-      alert:    ['ALERT',            'Heads up!'],
-      curious:  ['CURIOUS',          'What is that?'],
-      thinking: ['THINKING',         'Processing...'],
-      studying: ['STUDYING',         'Locked in focus mode.'],
-      break:    ['BREAK',            'Recharging energy core.']
+      idle:     ['IDLE // OPTIMIZED', 'All links synced, Rez.'],
+      calm:     ['IDLE // OPTIMIZED', 'All links synced, Rez.'],
+      sleep:    ['MODE // SLEEP',     'Deep sleep active... Zzz'],
+      happy:    ['HAPPY // PURRING',  'REX loves the head pats!'],
+      bored:    ['BORED',             'Looking for something to do...'],
+      angry:    ['ANGRY',             'Grumpy! Pet me to calm down.'],
+      hungry:   ['HUNGRY',            'Low energy... need snacks!'],
+      sad:      ['SAD',               'Feeling a bit lonely... tap me.'],
+      sleepy:   ['SLEEPY',            'Dozing off... Zzz'],
+      alert:    ['ALERT',             'Heads up!'],
+      curious:  ['CURIOUS',           'What is that?'],
+      thinking: ['THINKING',          'Processing...'],
+      studying: ['STUDYING',          'Locked in focus mode.'],
+      break:    ['BREAK',             'Recharging energy core.']
     };
 
-    let currentMood = 'calm';
+    let currentMood = 'idle';
     let useLaptopProp = false;
     let lastInteraction = Date.now();
     let lastPetSent = 0;
 
     function updateStageClasses() {
+      const visualClass = (currentMood === 'idle') ? 'calm' : currentMood;
       const propClass = useLaptopProp ? 'prop-laptop' : 'prop-book';
-      document.getElementById('buddyStage').className = `rex-buddy-stage mood-${currentMood} ${propClass}`;
+      document.getElementById('buddyStage').className = `rex-buddy-stage mood-${visualClass} ${propClass}`;
       document.getElementById('moodState').textContent = currentMood.toUpperCase();
       document.getElementById('propState').textContent = useLaptopProp ? 'LAPTOP' : 'BOOK';
     }
@@ -671,7 +683,7 @@
 
     function sendPomoCmd(action) {
       if (action === 'start') applyMoodVisual('studying');
-      if (action === 'reset') applyMoodVisual('calm');
+      if (action === 'reset') applyMoodVisual('idle');
       if (rxChar) sendRex({ t: 'rex', cmd: 'pomo', arg: action });
     }
 
@@ -681,32 +693,27 @@
       applyMoodVisual('happy');
       const heart = document.getElementById('petHeart');
       heart.classList.add('show');
-      setTimeout(() => heart.classList.remove('show'), 900);
+      setTimeout(() => {
+        heart.classList.remove('show');
+        applyMoodVisual('idle');
+      }, 1400);
       if (rxChar && (now - lastPetSent > 600)) {
         lastPetSent = now;
         sendRex({ t: 'rex', cmd: 'pet' });
       }
     }
 
+    // Blinking & subtle gaze (disabled while sleeping)
     setInterval(() => {
-      if (Date.now() - lastInteraction < 24000 || currentMood === 'studying') return;
-      lastInteraction = Date.now();
-      const pool = ['bored', 'angry', 'hungry', 'sad', 'sleepy'];
-      const next = pool[Math.floor(Math.random() * pool.length)];
-      applyMoodVisual(next);
-      if (rxChar) sendRex({ t: 'rex', cmd: 'emote', arg: next });
-    }, 5000);
-
-    setInterval(() => {
-      if (currentMood === 'sleepy') return;
+      if (currentMood === 'sleepy' || currentMood === 'sleep') return;
       const eL = document.getElementById('eyeL');
       const eR = document.getElementById('eyeR');
       const row = document.getElementById('eyesRow');
       eL.classList.add('blink'); eR.classList.add('blink');
       setTimeout(() => {
         eL.classList.remove('blink'); eR.classList.remove('blink');
-        const gx = Math.floor(Math.random() * 15) - 7;
-        const gy = Math.floor(Math.random() * 7) - 3;
+        const gx = Math.floor(Math.random() * 11) - 5;
+        const gy = Math.floor(Math.random() * 5) - 2;
         row.style.transform = `translate(${gx}px, ${gy}px)`;
       }, 140);
     }, 3600);
