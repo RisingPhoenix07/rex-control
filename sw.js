@@ -1,4 +1,4 @@
-const CACHE = 'rex-control-v1';
+const CACHE = 'rex-control-v2';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
