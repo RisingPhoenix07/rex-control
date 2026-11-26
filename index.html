@@ -3,22 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#00e5ff" />
+  <meta name="theme-color" content="#00ffff" />
   <link rel="manifest" href="manifest.json" />
   <title>REX Control</title>
   <style>
     :root {
-      --bg: #050a0f;
-      --card: #0c1622;
+      --bg: #02070d;
+      --card: #081726;
+      --btn: #0d253d;
+      --border: #1b456e;
       --accent: #00ffff;
       --secondary: #7cc4fa;
-      --card-inner: #061320;
-      --btn-inner: #0a1e32;
-      --border-inner: #163859;
+      --screen-bg: #02070d;
+      --buddy-bg: #050d16;
+      --card-inner: #081726;
+      --btn-inner: #0d253d;
+      --border-inner: #1b456e;
       --text: #d8ffff;
       --muted: #7f9bb3;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    }
     body {
       margin: 0; padding: 14px; background: var(--bg); color: var(--text);
       max-width: 440px; margin-inline: auto;
@@ -29,44 +37,52 @@
     }
     h1 { margin: 0; font-size: 1.2rem; letter-spacing: 1px; color: var(--accent); }
     .card {
-      background: var(--card); border: 1px solid #182b40; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px; margin-bottom: 12px;
     }
     .card h2 {
       margin: 0 0 10px; font-size: 0.78rem; text-transform: uppercase;
-      letter-spacing: 1px; color: var(--muted);
+      letter-spacing: 1px; color: var(--secondary);
     }
     button {
-      background: #13263a; color: #e6f7ff; border: 1px solid #224263;
-      border-radius: 10px; padding: 9px 8px; font-size: 0.83rem; font-weight: 600;
-      cursor: pointer; transition: 0.15s;
+      background: var(--btn); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 8px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer;
     }
-    button.primary { background: var(--accent); color: #00131a; border: none; }
+    button.primary { background: var(--accent); color: #050505; border: none; }
     button.danger { background: #3b1219; border-color: #70202e; color: #ff8095; }
     button:active { transform: scale(0.97); }
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     input {
       width: 100%; padding: 9px 10px; margin-bottom: 8px; border-radius: 8px;
-      border: 1px solid #224263; background: #071019; color: #e6f7ff;
+      border: 1px solid var(--border); background: var(--buddy-bg); color: var(--text);
       font-size: 0.9rem;
     }
-    .status-bar {
-      font-size: 0.8rem; color: var(--muted); display: flex;
-      justify-content: space-between; flex-wrap: wrap; gap: 6px;
+
+    /* Telemetry Grid */
+    .telemetry-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+      font-size: 0.78rem; color: var(--muted);
     }
+    .tele-item {
+      background: var(--buddy-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 8px; display: flex; justify-content: space-between;
+    }
+    .tele-item strong { color: var(--text); font-weight: 700; }
 
     /* --- 320x240 REX DISPLAY SIMULATOR --- */
     .rex-screen-wrap { display: flex; justify-content: center; margin-bottom: 12px; }
     .rex-screen {
-      width: 320px; height: 240px; background: #000000;
+      width: 320px; height: 240px; background: var(--screen-bg);
       border: 2px solid var(--accent); border-radius: 12px;
       position: relative; overflow: hidden; user-select: none;
-      box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 25%, transparent);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 28%, transparent);
     }
     .rex-clock {
       position: absolute; left: 12px; top: 6px;
-      font-size: 25px; font-weight: 700; color: #ffffff; line-height: 1;
+      font-size: 25px; font-weight: 700; color: var(--text); line-height: 1;
     }
     .rex-date {
       position: absolute; left: 12px; top: 34px;
@@ -87,54 +103,187 @@
     }
     .rex-net-sub {
       position: absolute; left: 8px; top: 20px;
-      font-size: 9.5px; color: #9fb3c8;
+      font-size: 9.5px; color: var(--secondary);
     }
 
-    /* LARGER BUDDY STAGE (264x132 matching BuddyWidget) */
+    /* --- 264x132 BUDDY STAGE --- */
     .rex-buddy-stage {
       position: absolute; left: 28px; top: 52px; width: 264px; height: 132px;
-      background: #050d16; border: 1px solid #163859; border-radius: 16px;
+      background: var(--buddy-bg); border: 1px solid var(--accent); border-radius: 16px;
       display: flex; flex-direction: column; justify-content: center; align-items: center;
-      cursor: pointer;
+      cursor: pointer; overflow: hidden;
     }
+
+    @keyframes rexBreathe {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(2px) scaleY(0.97); }
+    }
+    @keyframes rexHappyBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .rex-face-rig {
+      display: flex; flex-direction: column; align-items: center;
+      animation: rexBreathe 3.2s ease-in-out infinite;
+    }
+    .mood-happy .rex-face-rig { animation: rexHappyBounce 0.85s ease-in-out infinite; }
+    .mood-studying .rex-face-rig { transform: translateY(-10px); animation: none; }
+
     .rex-eyes-row {
       display: flex; align-items: center; gap: 46px;
-      transition: transform 0.25s ease;
     }
     .rex-eye-unit {
       position: relative; width: 64px; height: 64px;
       display: flex; align-items: center; justify-content: center;
     }
     .rex-brow {
-      position: absolute; top: -2px; width: 68px; height: 12px;
-      background: #050d16; opacity: 0; transition: all 0.2s ease; z-index: 3;
+      position: absolute; top: -2px; width: 70px; height: 12px;
+      background: var(--buddy-bg); opacity: 0; z-index: 3;
     }
     .rex-eye {
       width: 62px; height: 50px; border-radius: 18px;
-      background: #d8ffff; border: 2px solid var(--accent);
-      transition: all 0.2s ease; position: relative; overflow: hidden;
+      background: var(--text); border: 2px solid var(--accent);
+      position: relative; overflow: hidden;
     }
     .rex-pupil {
       width: 18px; height: 18px; border-radius: 50%;
       background: #051324; position: absolute; top: 16px; left: 22px;
-      transition: all 0.2s ease;
     }
-    .rex-pupil::after {
+    .rex-pupil::before {
       content: ""; width: 5px; height: 5px; border-radius: 50%;
       background: #ffffff; position: absolute; top: 3px; left: 3px;
     }
-    .rex-eye.blink { height: 6px !important; border-radius: 4px !important; }
+    .rex-pupil::after {
+      content: ""; width: 3px; height: 3px; border-radius: 50%;
+      background: #d8ffff; position: absolute; top: 11px; left: 11px;
+    }
+    .rex-eye.blink { height: 5px !important; border-radius: 4px !important; }
     .rex-eye.blink .rex-pupil { opacity: 0; }
 
     .rex-mouth {
       width: 32px; height: 14px; margin-top: 8px;
       border-bottom: 3px solid var(--accent);
-      border-radius: 0 0 20px 20px; transition: all 0.2s ease;
+      border-radius: 0 0 20px 20px;
     }
+
+    /* --- VECTOR ACCESSORIES & PARTICLES --- */
+    .rex-cheek {
+      position: absolute; top: 80px; width: 22px; height: 10px;
+      border-radius: 50%; background: rgba(255, 92, 138, 0.52);
+      opacity: 0; pointer-events: none;
+    }
+    .rex-cheek.left { left: 34px; }
+    .rex-cheek.right { right: 34px; }
+    .mood-happy .rex-cheek, .mood-break .rex-cheek { opacity: 1; }
+
+    @keyframes tearDrip {
+      0% { transform: translateY(0px); opacity: 1; }
+      80% { opacity: 0.7; }
+      100% { transform: translateY(24px); opacity: 0; }
+    }
+    .rex-teardrop {
+      position: absolute; left: 48px; top: 74px; width: 8px; height: 12px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: #3b82f6; border: 1px solid #bfdbfe;
+      display: none; pointer-events: none;
+    }
+    .mood-sad .rex-teardrop { display: block; animation: tearDrip 1.7s ease-in infinite; }
+
+    @keyframes sweatSlide {
+      0% { transform: translateY(0px); opacity: 1; }
+      100% { transform: translateY(22px); opacity: 0; }
+    }
+    .rex-sweatdrop {
+      position: absolute; left: 232px; top: 20px; width: 8px; height: 13px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: #00ffff; border: 1px solid #ffffff;
+      display: none; pointer-events: none;
+    }
+    .mood-alert .rex-sweatdrop { display: block; animation: sweatSlide 1.3s ease-in infinite; }
+
+    @keyframes angerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+    .rex-anger {
+      position: absolute; left: 224px; top: 18px; width: 18px; height: 18px;
+      display: none; pointer-events: none;
+    }
+    .rex-anger::before, .rex-anger::after {
+      content: ""; position: absolute; left: 0; top: 7px;
+      width: 18px; height: 4px; border-radius: 2px; background: #ff3b5c;
+    }
+    .rex-anger::before { transform: rotate(45deg); }
+    .rex-anger::after { transform: rotate(-45deg); }
+    .mood-angry .rex-anger { display: block; animation: angerPulse 0.65s ease-in-out infinite; }
+
+    @keyframes zzzFloat {
+      0% { transform: translate(0, 0) scale(0.85); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translate(6px, -30px) scale(1.1); opacity: 0; }
+    }
+    .rex-zzz {
+      position: absolute; color: #7cc4fa; font-weight: 800;
+      display: none; pointer-events: none;
+    }
+    .mood-sleepy .rex-zzz { display: block; animation: zzzFloat 2.4s ease-out infinite; }
+    .rex-zzz.z1 { left: 214px; top: 42px; font-size: 11px; animation-delay: 0s; }
+    .rex-zzz.z2 { left: 224px; top: 38px; font-size: 12px; animation-delay: 0.8s; }
+    .rex-zzz.z3 { left: 234px; top: 34px; font-size: 14px; animation-delay: 1.6s; }
+
+    @keyframes sparkleTwinkle {
+      0%, 100% { transform: rotate(45deg) scale(0.5); opacity: 0.35; }
+      50% { transform: rotate(45deg) translateY(-5px) scale(1.25); opacity: 1; }
+    }
+    .rex-sparkle {
+      position: absolute; width: 7px; height: 7px; border-radius: 1px;
+      background: #00ff9c; display: none; pointer-events: none;
+    }
+    .mood-happy .rex-sparkle, .mood-hungry .rex-sparkle {
+      display: block; animation: sparkleTwinkle 1.2s ease-in-out infinite;
+    }
+    .mood-hungry .rex-sparkle { background: #ffb000; }
+    .rex-sparkle.s1 { left: 24px; top: 20px; animation-delay: 0s; }
+    .rex-sparkle.s2 { left: 232px; top: 22px; animation-delay: 0.3s; }
+    .rex-sparkle.s3 { left: 32px; top: 92px; animation-delay: 0.6s; }
+    .rex-sparkle.s4 { left: 224px; top: 90px; animation-delay: 0.9s; }
+
+    /* Study Props */
+    .rex-study-book {
+      position: absolute; bottom: 8px; left: 80px; width: 104px; height: 28px;
+      display: none; gap: 4px; justify-content: center; pointer-events: none;
+    }
+    .mood-studying.prop-book .rex-study-book { display: flex; }
+    .rex-book-page {
+      width: 48px; height: 26px; background: #0a2640;
+      border: 2px solid #7cc4fa; border-radius: 4px;
+      padding: 4px 5px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .rex-book-page.right { border-color: #00ffff; }
+    .rex-book-line { height: 2px; background: #7cc4fa; border-radius: 1px; }
+    .rex-book-page.right .rex-book-line { background: #00ffff; }
+
+    .rex-study-laptop {
+      position: absolute; bottom: 6px; left: 80px; width: 104px; height: 32px;
+      display: none; flex-direction: column; align-items: center; pointer-events: none;
+    }
+    .mood-studying.prop-laptop .rex-study-laptop { display: flex; }
+    .rex-laptop-screen {
+      width: 78px; height: 25px; background: #07253d;
+      border: 2px solid #00ffff; border-radius: 4px;
+      padding: 4px 7px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .rex-laptop-bar1 { width: 34px; height: 3px; background: #00ff9c; }
+    .rex-laptop-bar2 { width: 46px; height: 3px; background: #00ffff; }
+    .rex-laptop-base { width: 94px; height: 4px; background: #7cc4fa; border-radius: 2px; }
 
     /* Mood Expressions */
     .mood-happy .rex-eye { height: 28px; border-radius: 26px 26px 6px 6px; border-color: #00ff9c; }
     .mood-happy .rex-mouth { width: 38px; height: 18px; border-color: #00ff9c; }
+
+    .mood-break .rex-eye { height: 24px; border-radius: 22px 22px 10px 10px; border-color: #00ff9c; }
+    .mood-break .rex-mouth { width: 34px; height: 16px; border-color: #00ff9c; }
 
     .mood-bored .rex-brow { opacity: 1; top: 4px; height: 20px; }
     .mood-bored .rex-mouth { width: 26px; height: 2px; border-radius: 0; border-color: #7cc4fa; }
@@ -175,11 +324,11 @@
     .pet-heart {
       position: absolute; top: 6px; right: 12px;
       font-size: 13px; font-weight: 700; color: #00ff9c; opacity: 0;
-      pointer-events: none; transition: all 0.35s ease;
+      pointer-events: none;
     }
     .pet-heart.show { opacity: 1; transform: translateY(-6px); }
 
-    /* WIDER BOTTOM NOTIFICATION DASHBOARD + COMPACT 3-BAR SYMBOL BUTTON */
+    /* Bottom Bar */
     .rex-bottom-bar {
       position: absolute; left: 10px; top: 194px; width: 300px; height: 38px;
       display: flex; gap: 6px; align-items: center;
@@ -191,7 +340,7 @@
       overflow: hidden;
     }
     .rex-status-tag {
-      font-size: 9.5px; font-weight: 800; color: #00ff9c; line-height: 1.1;
+      font-size: 9.5px; font-weight: 800; color: var(--accent); line-height: 1.1;
     }
     .rex-status-msg {
       font-size: 10px; color: var(--text); white-space: nowrap;
@@ -205,11 +354,11 @@
       padding: 0; cursor: pointer;
     }
 
-    /* MENU OVERLAY DRAWER */
+    /* Menu Drawer Overlay */
     .rex-menu-drawer {
       position: absolute; inset: 50px 10px 48px 10px;
-      background: rgba(5, 17, 29, 0.96);
-      border: 1px solid var(--accent); border-radius: 10px;
+      background: var(--card);
+      border: 2px solid var(--accent); border-radius: 10px;
       padding: 8px; display: none; flex-direction: column;
       justify-content: space-between; z-index: 10;
     }
@@ -223,7 +372,7 @@
     }
     .log-line {
       font-family: monospace; font-size: 0.74rem; color: var(--secondary);
-      margin-top: 6px; word-break: break-all;
+      margin-top: 8px; word-break: break-all;
     }
   </style>
 </head>
@@ -244,29 +393,65 @@
         <div class="rex-net-sub" id="simNetSub">BLE Ready</div>
       </div>
 
-      <div class="rex-buddy-stage mood-calm" id="buddyStage" onclick="petRex()" ontouchmove="petRex()">
-        <div class="rex-eyes-row" id="eyesRow">
-          <div class="rex-eye-unit eye-l">
-            <div class="rex-brow"></div>
-            <div class="rex-eye" id="eyeL"><div class="rex-pupil"></div></div>
+      <div class="rex-buddy-stage mood-calm prop-book" id="buddyStage" onclick="petRex()" ontouchmove="petRex()">
+        <div class="rex-face-rig">
+          <div class="rex-eyes-row" id="eyesRow">
+            <div class="rex-eye-unit eye-l">
+              <div class="rex-brow"></div>
+              <div class="rex-eye" id="eyeL"><div class="rex-pupil"></div></div>
+            </div>
+            <div class="rex-eye-unit eye-r">
+              <div class="rex-brow"></div>
+              <div class="rex-eye" id="eyeR"><div class="rex-pupil"></div></div>
+            </div>
           </div>
-          <div class="rex-eye-unit eye-r">
-            <div class="rex-brow"></div>
-            <div class="rex-eye" id="eyeR"><div class="rex-pupil"></div></div>
+          <div class="rex-mouth" id="simMouth"></div>
+        </div>
+
+        <div class="rex-cheek left"></div>
+        <div class="rex-cheek right"></div>
+        <div class="rex-teardrop"></div>
+        <div class="rex-sweatdrop"></div>
+        <div class="rex-anger"></div>
+        <div class="rex-zzz z1">z</div>
+        <div class="rex-zzz z2">z</div>
+        <div class="rex-zzz z3">Z</div>
+        <div class="rex-sparkle s1"></div>
+        <div class="rex-sparkle s2"></div>
+        <div class="rex-sparkle s3"></div>
+        <div class="rex-sparkle s4"></div>
+
+        <div class="rex-study-book">
+          <div class="rex-book-page">
+            <div class="rex-book-line" style="width:30px"></div>
+            <div class="rex-book-line" style="width:26px"></div>
+            <div class="rex-book-line" style="width:22px"></div>
+          </div>
+          <div class="rex-book-page right">
+            <div class="rex-book-line" style="width:28px"></div>
+            <div class="rex-book-line" style="width:25px"></div>
+            <div class="rex-book-line" style="width:22px"></div>
           </div>
         </div>
-        <div class="rex-mouth" id="simMouth"></div>
+        <div class="rex-study-laptop">
+          <div class="rex-laptop-screen">
+            <div class="rex-laptop-bar1"></div>
+            <div class="rex-laptop-bar2"></div>
+          </div>
+          <div class="rex-laptop-base"></div>
+        </div>
+
         <div class="pet-heart" id="petHeart">♥ PURR</div>
       </div>
 
       <div class="rex-menu-drawer" id="rexMenuDrawer">
         <div class="rex-drawer-grid">
-          <div class="rex-drawer-item" onclick="selectMenuOption('SYS')">SYS</div>
-          <div class="rex-drawer-item" onclick="selectMenuOption('MODES')">MODES</div>
-          <div class="rex-drawer-item" onclick="selectMenuOption('POMO')">POMO</div>
-          <div class="rex-drawer-item" onclick="selectMenuOption('GAME')">GAME</div>
-          <div class="rex-drawer-item" onclick="selectMenuOption('ALRT')">ALRT</div>
-          <div class="rex-drawer-item" onclick="selectMenuOption('SET')">SET</div>
+          <div class="rex-drawer-item" onclick="switchRexPage('system')">SYS</div>
+          <div class="rex-drawer-item" onclick="switchRexPage('modes')">MODES</div>
+          <div class="rex-drawer-item" onclick="switchRexPage('pomodoro')">POMO</div>
+          <div class="rex-drawer-item" onclick="switchRexPage('games')">GAME</div>
+          <div class="rex-drawer-item" onclick="switchRexPage('alerts')">ALRT</div>
+          <div class="rex-drawer-item" onclick="switchRexPage('settings')">SET</div>
         </div>
         <button style="padding:5px;font-size:10px;" onclick="toggleRexMenu()">CLOSE</button>
       </div>
@@ -281,18 +466,80 @@
     </div>
   </div>
 
+  <!-- LIVE FEATURE & TELEMETRY INSPECTOR -->
   <div class="card">
-    <div class="status-bar">
-      <span>Link: <strong id="bleState">Disconnected</strong></span>
-      <span>Wi-Fi: <strong id="wifiState">—</strong></span>
-      <span>IP: <strong id="ipState">—</strong></span>
-      <span>Heap: <strong id="heapState">—</strong></span>
+    <h2>Live Feature & System Check</h2>
+    <div class="telemetry-grid">
+      <div class="tele-item"><span>BLE Link</span><strong id="bleState">Disconnected</strong></div>
+      <div class="tele-item"><span>Wi-Fi</span><strong id="wifiState">—</strong></div>
+      <div class="tele-item"><span>IP Addr</span><strong id="ipState">—</strong></div>
+      <div class="tele-item"><span>Free Heap</span><strong id="heapState">—</strong></div>
+      <div class="tele-item"><span>Uptime</span><strong id="uptimeState">—</strong></div>
+      <div class="tele-item"><span>Active Page</span><strong id="pageState">HOME</strong></div>
+      <div class="tele-item"><span>Buddy Mood</span><strong id="moodState">CALM</strong></div>
+      <div class="tele-item"><span>Study Prop</span><strong id="propState">BOOK</strong></div>
+      <div class="tele-item"><span>Pomodoro</span><strong id="pomoState">IDLE (25:00)</strong></div>
+      <div class="tele-item"><span>Unread Alerts</span><strong id="alertState">0</strong></div>
     </div>
-    <div class="log-line" id="bleLog">Tap REX above to pet & calm down, or Connect BLE.</div>
+    <div class="grid" style="margin-top:8px;">
+      <button class="primary" onclick="sendRex({t:'rex',cmd:'get_state'})">Check All Features</button>
+      <button onclick="sendRex({t:'rex',cmd:'ping'})">Ping REX</button>
+    </div>
+    <div class="log-line" id="bleLog">Tap REX above to pet, or Connect BLE for live telemetry.</div>
   </div>
 
+  <!-- CYBER CATCH MINI-GAME -->
   <div class="card">
-    <h2>Pet & Moods (All 11 States)</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h2 style="margin:0;">Mini-Game // Cyber Catch</h2>
+      <span style="font-size:0.78rem;font-weight:700;color:var(--accent);" id="webGameHud">SCORE: 0 | ♥♥♥</span>
+    </div>
+    <div class="grid-3" id="webGameGrid" style="margin-bottom:8px;">
+      <button style="height:48px;font-size:1rem;" onclick="hitWebNode(0)">·</button>
+      <button style="height:48px;font-size:1rem;" onclick="hitWebNode(1)">·</button>
+      <button style="height:48px;font-size:1rem;" onclick="hitWebNode(2)">·</button>
+      <button style="height:48px;font-size:1rem;" onclick="hitWebNode(3)">·</button>
+      <button style="height:48px;font-size:1rem;" onclick="hitWebNode(4)">·</button>
+      <button style="height:48px;font-size:1rem;" onclick="hitWebNode(5)">·</button>
+    </div>
+    <div class="grid">
+      <button class="primary" onclick="startWebGame()">Play on Phone</button>
+      <button onclick="switchRexPage('games')">Open Game on REX</button>
+    </div>
+  </div>
+
+  <!-- SCREEN & PAGE NAVIGATION -->
+  <div class="card">
+    <h2>Screen & Module Navigation</h2>
+    <div class="grid-4">
+      <button onclick="switchRexPage('home')">Home</button>
+      <button onclick="switchRexPage('system')">System</button>
+      <button onclick="switchRexPage('modes')">Modes</button>
+      <button onclick="switchRexPage('pomodoro')">Pomo</button>
+      <button onclick="switchRexPage('games')">Games</button>
+      <button onclick="switchRexPage('alerts')">Alerts</button>
+      <button onclick="switchRexPage('settings')">Settings</button>
+      <button onclick="sendRex({t:'rex',cmd:'clear_alerts'})">Clear Alerts</button>
+    </div>
+  </div>
+
+  <!-- POMODORO & STUDY PROP CONTROLS -->
+  <div class="card">
+    <h2>Pomodoro Study & Prop Controls</h2>
+    <div class="grid-3">
+      <button class="primary" onclick="sendPomoCmd('start')">Start / Pause</button>
+      <button onclick="sendPomoCmd('skip')">Skip Phase</button>
+      <button onclick="sendPomoCmd('reset')">Reset 25m</button>
+    </div>
+    <div class="grid" style="margin-top:8px;">
+      <button onclick="setStudyProp(false)">Prop: Open Book</button>
+      <button onclick="setStudyProp(true)">Prop: Mini Laptop</button>
+    </div>
+  </div>
+
+  <!-- PET & ALL 12 MOODS -->
+  <div class="card">
+    <h2>Pet & Moods (All 12 States)</h2>
     <div class="grid-3">
       <button class="primary" onclick="petRex()">♥ Pet REX</button>
       <button onclick="setMood('calm')">Calm</button>
@@ -309,8 +556,9 @@
     </div>
   </div>
 
+  <!-- FULL UI THEMES -->
   <div class="card">
-    <h2>UI Theme (Live Preview + Flash Save)</h2>
+    <h2>Full UI Theme (Live App + REX Screen)</h2>
     <div class="grid">
       <button onclick="setTheme('cyan')">Cyber Cyan</button>
       <button onclick="setTheme('mint')">Mint Matrix</button>
@@ -319,6 +567,19 @@
     </div>
   </div>
 
+  <!-- ALERTS, NOTES & SYSTEM -->
+  <div class="card">
+    <h2>Status Banner, Sticky Note & System</h2>
+    <input id="bannerInput" type="text" placeholder="Type status message or sticky note..." />
+    <div class="grid">
+      <button onclick="sendBanner('status')">Set Status Banner</button>
+      <button onclick="sendBanner('note')">Push Sticky Note</button>
+      <button onclick="syncClock()">Sync Clock & TZ</button>
+      <button class="danger" onclick="sendRex({t:'rex',cmd:'reboot'})">Reboot REX</button>
+    </div>
+  </div>
+
+  <!-- WI-FI CREDENTIALS -->
   <div class="card">
     <h2>Wi-Fi Credentials (Saved to Flash)</h2>
     <input id="ssidInput" type="text" placeholder="2.4 GHz Wi-Fi SSID" />
@@ -329,27 +590,28 @@
     </div>
   </div>
 
-  <div class="card">
-    <h2>Quick Actions & Notification Banner</h2>
-    <input id="bannerInput" type="text" placeholder="Custom status or note..." />
-    <div class="grid">
-      <button onclick="sendBanner('status')">Set Status</button>
-      <button onclick="syncClock()">Sync Clock</button>
-      <button onclick="sendRex({t:'rex',cmd:'get_state'})">Refresh Status</button>
-      <button class="danger" onclick="sendRex({t:'rex',cmd:'reboot'})">Reboot REX</button>
-    </div>
-  </div>
-
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
     }
 
     const THEMES = {
-      cyan:    { name: 'Cyber Cyan',     accent: '#00ffff', secondary: '#7cc4fa', cardInner: '#061320', btnInner: '#0a1e32', borderInner: '#163859', text: '#d8ffff' },
-      mint:    { name: 'Mint Matrix',    accent: '#00ff9c', secondary: '#6ee7b7', cardInner: '#041710', btnInner: '#08261b', borderInner: '#144d36', text: '#d1fae5' },
-      amber:   { name: 'Amber Terminal', accent: '#ffb000', secondary: '#fcd34d', cardInner: '#1a1003', btnInner: '#291905', borderInner: '#5c3a08', text: '#fef3c7' },
-      crimson: { name: 'Crimson Ops',    accent: '#ff3b5c', secondary: '#fda4af', cardInner: '#1a060a', btnInner: '#290a10', borderInner: '#5e1624', text: '#ffe4e6' }
+      cyan: {
+        name: 'Cyber Cyan', bg: '#02070d', card: '#081726', btn: '#0d253d', border: '#1b456e',
+        accent: '#00ffff', secondary: '#7cc4fa', buddyBg: '#050d16', text: '#d8ffff', muted: '#7f9bb3'
+      },
+      mint: {
+        name: 'Mint Matrix', bg: '#020b07', card: '#072116', btn: '#0c3625', border: '#185c41',
+        accent: '#00ff9c', secondary: '#6ee7b7', buddyBg: '#04140d', text: '#d1fae5', muted: '#6ee7b7'
+      },
+      amber: {
+        name: 'Amber Terminal', bg: '#0d0701', card: '#241404', btn: '#382006', border: '#6b3e0a',
+        accent: '#ffb000', secondary: '#fcd34d', buddyBg: '#160c02', text: '#fef3c7', muted: '#d97706'
+      },
+      crimson: {
+        name: 'Crimson Ops', bg: '#0d0204', card: '#24080d', btn: '#380d15', border: '#6e1928',
+        accent: '#ff3b5c', secondary: '#fda4af', buddyBg: '#160508', text: '#ffe4e6', muted: '#fb7185'
+      }
     };
 
     const MOOD_INFO = {
@@ -363,17 +625,26 @@
       alert:    ['ALERT',            'Heads up!'],
       curious:  ['CURIOUS',          'What is that?'],
       thinking: ['THINKING',         'Processing...'],
-      studying: ['STUDYING',         'Locked in focus mode.']
+      studying: ['STUDYING',         'Locked in focus mode.'],
+      break:    ['BREAK',            'Recharging energy core.']
     };
 
     let currentMood = 'calm';
+    let useLaptopProp = false;
     let lastInteraction = Date.now();
     let lastPetSent = 0;
 
+    function updateStageClasses() {
+      const propClass = useLaptopProp ? 'prop-laptop' : 'prop-book';
+      document.getElementById('buddyStage').className = `rex-buddy-stage mood-${currentMood} ${propClass}`;
+      document.getElementById('moodState').textContent = currentMood.toUpperCase();
+      document.getElementById('propState').textContent = useLaptopProp ? 'LAPTOP' : 'BOOK';
+    }
+
     function applyMoodVisual(mood) {
-      currentMood = mood;
-      document.getElementById('buddyStage').className = 'rex-buddy-stage mood-' + mood;
-      const info = MOOD_INFO[mood] || [mood.toUpperCase(), ''];
+      currentMood = mood.toLowerCase();
+      updateStageClasses();
+      const info = MOOD_INFO[currentMood] || [currentMood.toUpperCase(), ''];
       document.getElementById('simStatusTag').textContent = info[0];
       document.getElementById('simStatusMsg').textContent = info[1];
     }
@@ -382,6 +653,26 @@
       lastInteraction = Date.now();
       applyMoodVisual(mood);
       if (rxChar) sendRex({ t: 'rex', cmd: 'emote', arg: mood });
+    }
+
+    function setStudyProp(isLaptop) {
+      useLaptopProp = isLaptop;
+      updateStageClasses();
+      if (rxChar) sendRex({ t: 'rex', cmd: 'prop', arg: isLaptop ? 'laptop' : 'book' });
+    }
+
+    function switchRexPage(page) {
+      document.getElementById('rexMenuDrawer').classList.remove('open');
+      document.getElementById('pageState').textContent = page.toUpperCase();
+      document.getElementById('simStatusTag').textContent = 'PAGE // ' + page.toUpperCase();
+      document.getElementById('simStatusMsg').textContent = 'Switched REX screen to ' + page.toUpperCase();
+      if (rxChar) sendRex({ t: 'rex', cmd: 'page', arg: page });
+    }
+
+    function sendPomoCmd(action) {
+      if (action === 'start') applyMoodVisual('studying');
+      if (action === 'reset') applyMoodVisual('calm');
+      if (rxChar) sendRex({ t: 'rex', cmd: 'pomo', arg: action });
     }
 
     function petRex() {
@@ -398,7 +689,7 @@
     }
 
     setInterval(() => {
-      if (Date.now() - lastInteraction < 24000) return;
+      if (Date.now() - lastInteraction < 24000 || currentMood === 'studying') return;
       lastInteraction = Date.now();
       const pool = ['bored', 'angry', 'hungry', 'sad', 'sleepy'];
       const next = pool[Math.floor(Math.random() * pool.length)];
@@ -424,22 +715,25 @@
       document.getElementById('rexMenuDrawer').classList.toggle('open');
     }
 
-    function selectMenuOption(opt) {
-      document.getElementById('rexMenuDrawer').classList.remove('open');
-      document.getElementById('simStatusTag').textContent = 'MENU // ' + opt;
-      document.getElementById('simStatusMsg').textContent = 'Opened ' + opt + ' module';
-      if (rxChar) sendRex({ t: 'rex', cmd: 'status', arg: 'Menu: ' + opt });
-    }
-
     function applyPreviewTheme(id) {
       const t = THEMES[id] || THEMES.cyan;
       const r = document.documentElement.style;
+      r.setProperty('--bg', t.bg);
+      r.setProperty('--card', t.card);
+      r.setProperty('--btn', t.btn);
+      r.setProperty('--border', t.border);
       r.setProperty('--accent', t.accent);
       r.setProperty('--secondary', t.secondary);
-      r.setProperty('--card-inner', t.cardInner);
-      r.setProperty('--btn-inner', t.btnInner);
-      r.setProperty('--border-inner', t.borderInner);
+      r.setProperty('--screen-bg', t.bg);
+      r.setProperty('--buddy-bg', t.buddyBg);
+      r.setProperty('--card-inner', t.card);
+      r.setProperty('--btn-inner', t.btn);
+      r.setProperty('--border-inner', t.border);
       r.setProperty('--text', t.text);
+      r.setProperty('--muted', t.muted);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', t.accent);
+      clearWebNodes();
     }
 
     function updateSimClock() {
@@ -456,6 +750,97 @@
     setInterval(updateSimClock, 1000);
     updateSimClock();
 
+    // --- WEB CYBER CATCH MINI-GAME ---
+    let webGameTimer = null;
+    let webScore = 0;
+    let webLives = 3;
+    let webActiveIdx = -1;
+    let webActiveType = 0;
+
+    function renderWebGameHud() {
+      const hearts = webLives >= 3 ? '♥♥♥' : webLives === 2 ? '♥♥·' : webLives === 1 ? '♥··' : 'GAME OVER';
+      document.getElementById('webGameHud').textContent = `SCORE: ${webScore} | ${hearts}`;
+    }
+
+    function clearWebNodes() {
+      const grid = document.getElementById('webGameGrid');
+      if (!grid) return;
+      const btns = grid.children;
+      for (let i = 0; i < 6; i++) {
+        btns[i].textContent = '·';
+        btns[i].style.background = '';
+        btns[i].style.borderColor = '';
+        btns[i].style.color = '';
+      }
+      webActiveIdx = -1;
+      webActiveType = 0;
+    }
+
+    function startWebGame() {
+      clearTimeout(webGameTimer);
+      webScore = 0;
+      webLives = 3;
+      clearWebNodes();
+      renderWebGameHud();
+      spawnWebNode();
+    }
+
+    function spawnWebNode() {
+      if (webLives <= 0) return;
+      clearWebNodes();
+      const btns = document.getElementById('webGameGrid').children;
+      webActiveIdx = Math.floor(Math.random() * 6);
+      const roll = Math.random() * 100;
+
+      if (roll < 62) {
+        webActiveType = 1;
+        btns[webActiveIdx].textContent = '+10';
+        btns[webActiveIdx].style.background = '#004d59';
+        btns[webActiveIdx].style.borderColor = '#00ffff';
+        btns[webActiveIdx].style.color = '#00ffff';
+      } else if (roll < 82) {
+        webActiveType = 2;
+        btns[webActiveIdx].textContent = '+25';
+        btns[webActiveIdx].style.background = '#4d3600';
+        btns[webActiveIdx].style.borderColor = '#ffb000';
+        btns[webActiveIdx].style.color = '#ffb000';
+      } else {
+        webActiveType = 3;
+        btns[webActiveIdx].textContent = 'X';
+        btns[webActiveIdx].style.background = '#4d0d18';
+        btns[webActiveIdx].style.borderColor = '#ff3b5c';
+        btns[webActiveIdx].style.color = '#ff3b5c';
+      }
+
+      const speed = Math.max(480, 1050 - Math.floor(webScore / 50) * 65);
+      webGameTimer = setTimeout(() => {
+        if (webActiveType === 1 || webActiveType === 2) {
+          webLives--;
+          renderWebGameHud();
+        }
+        clearWebNodes();
+        if (webLives > 0) setTimeout(spawnWebNode, 200);
+        else applyMoodVisual('sad');
+      }, speed);
+    }
+
+    function hitWebNode(idx) {
+      if (webLives <= 0 || idx !== webActiveIdx) return;
+      clearTimeout(webGameTimer);
+      if (webActiveType === 1) webScore += 10;
+      else if (webActiveType === 2) webScore += 25;
+      else if (webActiveType === 3) webLives--;
+
+      clearWebNodes();
+      renderWebGameHud();
+      if (webLives > 0) {
+        setTimeout(spawnWebNode, 180);
+      } else {
+        applyMoodVisual('sad');
+      }
+    }
+
+    // --- WEB BLUETOOTH ---
     const NUS_SVC = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
     const NUS_RX  = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
     const NUS_TX  = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
@@ -495,6 +880,15 @@
               document.getElementById('wifiState').textContent = data.wifi ? data.ssid : 'Offline';
               document.getElementById('ipState').textContent = data.ip;
               document.getElementById('heapState').textContent = data.heap + ' KB';
+              if (data.up !== undefined) document.getElementById('uptimeState').textContent = data.up + 'm';
+              if (data.page) document.getElementById('pageState').textContent = data.page.toUpperCase();
+              if (data.mood) applyMoodVisual(data.mood);
+              if (data.prop) {
+                useLaptopProp = (data.prop === 'laptop');
+                updateStageClasses();
+              }
+              if (data.pomo) document.getElementById('pomoState').textContent = data.pomo;
+              if (data.alerts !== undefined) document.getElementById('alertState').textContent = data.alerts;
               if (data.ssid) document.getElementById('ssidInput').value = data.ssid;
               if (data.theme) applyPreviewTheme(data.theme);
               document.getElementById('simNetSub').textContent = data.wifi ? 'Wi-Fi + BLE' : 'BLE Linked';
@@ -555,7 +949,7 @@
     function sendBanner(cmd) {
       const arg = document.getElementById('bannerInput').value.trim();
       if (!arg) return;
-      document.getElementById('simStatusTag').textContent = 'PHONE CMD';
+      document.getElementById('simStatusTag').textContent = cmd === 'note' ? 'STICKY NOTE' : 'PHONE CMD';
       document.getElementById('simStatusMsg').textContent = arg;
       sendRex({ t: 'rex', cmd, arg });
     }
