@@ -38,14 +38,14 @@
     }
     button {
       background: #13263a; color: #e6f7ff; border: 1px solid #224263;
-      border-radius: 10px; padding: 10px; font-size: 0.85rem; font-weight: 600;
+      border-radius: 10px; padding: 9px 8px; font-size: 0.83rem; font-weight: 600;
       cursor: pointer; transition: 0.15s;
     }
     button.primary { background: var(--accent); color: #00131a; border: none; }
     button.danger { background: #3b1219; border-color: #70202e; color: #ff8095; }
     button:active { transform: scale(0.97); }
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     input {
       width: 100%; padding: 9px 10px; margin-bottom: 8px; border-radius: 8px;
       border: 1px solid #224263; background: #071019; color: #e6f7ff;
@@ -56,10 +56,8 @@
       justify-content: space-between; flex-wrap: wrap; gap: 6px;
     }
 
-    /* --- UNCLUTTERED 320x240 REX DISPLAY SIMULATOR --- */
-    .rex-screen-wrap {
-      display: flex; justify-content: center; margin-bottom: 12px;
-    }
+    /* --- 320x240 REX DISPLAY SIMULATOR --- */
+    .rex-screen-wrap { display: flex; justify-content: center; margin-bottom: 12px; }
     .rex-screen {
       width: 320px; height: 240px; background: #000000;
       border: 2px solid var(--accent); border-radius: 12px;
@@ -75,7 +73,7 @@
       font-size: 9.5px; font-weight: 600; color: var(--secondary);
     }
     .rex-net-badge {
-      position: absolute; left: 198px; top: 8px; width: 110px; height: 38px;
+      position: absolute; left: 196px; top: 8px; width: 112px; height: 38px;
       background: var(--card-inner); border: 1px solid var(--border-inner);
       border-radius: 8px;
     }
@@ -92,128 +90,137 @@
       font-size: 9.5px; color: #9fb3c8;
     }
 
-    /* EXPANDED BUDDY STAGE (y: 50 -> 194, height: 144px) */
+    /* LARGER BUDDY STAGE (264x132 matching BuddyWidget) */
     .rex-buddy-stage {
-      position: absolute; left: 10px; top: 50px; width: 300px; height: 142px;
-      display: flex; justify-content: center; align-items: center;
-      cursor: pointer; border-radius: 10px;
+      position: absolute; left: 28px; top: 52px; width: 264px; height: 132px;
+      background: #050d16; border: 1px solid #163859; border-radius: 16px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      cursor: pointer;
     }
     .rex-eyes-row {
       display: flex; align-items: center; gap: 46px;
       transition: transform 0.25s ease;
     }
     .rex-eye-unit {
-      position: relative; width: 56px; height: 72px;
+      position: relative; width: 64px; height: 64px;
       display: flex; align-items: center; justify-content: center;
     }
     .rex-brow {
-      position: absolute; top: 0px; width: 58px; height: 8px;
-      background: var(--accent); border-radius: 4px;
-      opacity: 0; transition: all 0.22s ease; z-index: 2;
+      position: absolute; top: -2px; width: 68px; height: 12px;
+      background: #050d16; opacity: 0; transition: all 0.2s ease; z-index: 3;
     }
     .rex-eye {
-      width: 54px; height: 64px; border-radius: 16px;
-      background: var(--accent);
-      box-shadow: 0 0 18px var(--accent);
-      transition: all 0.2s ease; position: relative;
+      width: 62px; height: 50px; border-radius: 18px;
+      background: #d8ffff; border: 2px solid var(--accent);
+      transition: all 0.2s ease; position: relative; overflow: hidden;
     }
-    .rex-eye::after {
-      content: ""; position: absolute; top: 10px; left: 11px;
-      width: 12px; height: 12px; border-radius: 50%;
-      background: rgba(255,255,255,0.65);
+    .rex-pupil {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #051324; position: absolute; top: 16px; left: 22px;
+      transition: all 0.2s ease;
+    }
+    .rex-pupil::after {
+      content: ""; width: 5px; height: 5px; border-radius: 50%;
+      background: #ffffff; position: absolute; top: 3px; left: 3px;
     }
     .rex-eye.blink { height: 6px !important; border-radius: 4px !important; }
-    .rex-eye.blink::after { opacity: 0; }
+    .rex-eye.blink .rex-pupil { opacity: 0; }
+
+    .rex-mouth {
+      width: 32px; height: 14px; margin-top: 8px;
+      border-bottom: 3px solid var(--accent);
+      border-radius: 0 0 20px 20px; transition: all 0.2s ease;
+    }
 
     /* Mood Expressions */
-    .mood-happy .rex-eye {
-      height: 34px; border-radius: 28px 28px 8px 8px;
-      background: #00ff9c; box-shadow: 0 0 18px #00ff9c;
-      transform: translateY(-4px);
-    }
-    .mood-bored .rex-eye {
-      height: 30px; border-radius: 10px;
-    }
-    .mood-bored .rex-brow { opacity: 1; top: 14px; }
+    .mood-happy .rex-eye { height: 28px; border-radius: 26px 26px 6px 6px; border-color: #00ff9c; }
+    .mood-happy .rex-mouth { width: 38px; height: 18px; border-color: #00ff9c; }
 
-    .mood-angry .rex-eye {
-      height: 46px; border-radius: 10px;
-      background: #ff3b5c; box-shadow: 0 0 18px #ff3b5c;
-    }
-    .mood-angry .rex-brow {
-      opacity: 1; top: 6px; background: #ff3b5c;
-    }
+    .mood-bored .rex-brow { opacity: 1; top: 4px; height: 20px; }
+    .mood-bored .rex-mouth { width: 26px; height: 2px; border-radius: 0; border-color: #7cc4fa; }
+
+    .mood-angry .rex-eye { border-color: #ff3b5c; background: #ffd6de; }
+    .mood-angry .rex-brow { opacity: 1; top: 2px; height: 18px; }
     .mood-angry .eye-l .rex-brow { transform: rotate(22deg); }
     .mood-angry .eye-r .rex-brow { transform: rotate(-22deg); }
+    .mood-angry .rex-mouth {
+      border-bottom: none; border-top: 3px solid #ff3b5c;
+      border-radius: 20px 20px 0 0; margin-top: 12px;
+    }
 
-    .mood-hungry .rex-eye {
-      width: 58px; height: 58px; border-radius: 50%;
-      background: #ffb000; box-shadow: 0 0 18px #ffb000;
+    .mood-hungry .rex-eye { width: 66px; height: 56px; border-color: #ffb000; background: #fff2cc; }
+    .mood-hungry .rex-mouth {
+      width: 16px; height: 16px; border: 3px solid #ffb000; border-radius: 50%;
     }
-    .mood-sad .rex-eye {
-      height: 44px; border-radius: 18px;
-      background: #5ca8ff; box-shadow: 0 0 18px #5ca8ff;
-    }
-    .mood-sad .rex-brow {
-      opacity: 1; top: 8px; background: #5ca8ff;
-    }
+
+    .mood-sad .rex-eye { border-color: #3b82f6; background: #bfdbfe; height: 44px; }
+    .mood-sad .rex-brow { opacity: 1; top: 2px; height: 16px; }
     .mood-sad .eye-l .rex-brow { transform: rotate(-20deg); }
     .mood-sad .eye-r .rex-brow { transform: rotate(20deg); }
+    .mood-sad .rex-mouth {
+      border-bottom: none; border-top: 3px solid #3b82f6;
+      border-radius: 20px 20px 0 0; margin-top: 12px;
+    }
 
-    .mood-sleepy .rex-eye {
-      height: 10px; border-radius: 6px; opacity: 0.75;
-    }
-    .mood-alert .rex-eye {
-      width: 58px; height: 70px; border-radius: 14px;
-      background: #ff3b5c; box-shadow: 0 0 20px #ff3b5c;
-    }
+    .mood-sleepy .rex-eye { height: 16px; border-color: #2a9fff; }
+    .mood-sleepy .rex-mouth { width: 22px; height: 8px; border-color: #2a9fff; }
+
+    .mood-alert .rex-eye { width: 66px; height: 56px; border-color: #ffffff; background: #ffffff; }
+    .mood-alert .rex-mouth { width: 15px; height: 15px; border: 3px solid #ffffff; border-radius: 50%; }
+
+    .mood-curious .eye-r .rex-eye { width: 50px; height: 38px; }
+    .mood-thinking .rex-pupil { top: 8px; }
+    .mood-studying .rex-pupil { top: 24px; }
 
     .pet-heart {
-      position: absolute; top: 6px; right: 24px;
-      font-size: 18px; color: #00ff9c; opacity: 0;
+      position: absolute; top: 6px; right: 12px;
+      font-size: 13px; font-weight: 700; color: #00ff9c; opacity: 0;
       pointer-events: none; transition: all 0.35s ease;
     }
-    .pet-heart.show { opacity: 1; transform: translateY(-10px) scale(1.2); }
+    .pet-heart.show { opacity: 1; transform: translateY(-6px); }
 
-    /* UNCLUTTERED BOTTOM BAR: Compact Mood Pill + Single MENU Button */
+    /* WIDER BOTTOM NOTIFICATION DASHBOARD + COMPACT 3-BAR SYMBOL BUTTON */
     .rex-bottom-bar {
-      position: absolute; left: 10px; top: 196px; width: 300px; height: 34px;
+      position: absolute; left: 10px; top: 194px; width: 300px; height: 38px;
       display: flex; gap: 6px; align-items: center;
     }
-    .rex-mood-pill {
-      flex: 1; height: 34px; background: var(--card-inner);
+    .rex-status-card {
+      flex: 1; height: 38px; background: var(--card-inner);
       border: 1px solid var(--border-inner); border-radius: 8px;
-      padding: 0 10px; display: flex; align-items: center;
-      font-size: 10.5px; font-weight: 700; color: var(--accent);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      padding: 3px 8px; display: flex; flex-direction: column; justify-content: center;
+      overflow: hidden;
+    }
+    .rex-status-tag {
+      font-size: 9.5px; font-weight: 800; color: #00ff9c; line-height: 1.1;
+    }
+    .rex-status-msg {
+      font-size: 10px; color: var(--text); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; line-height: 1.2;
     }
     .rex-menu-btn {
-      width: 76px; height: 34px; background: var(--btn-inner);
+      width: 36px; height: 38px; background: var(--btn-inner);
       border: 1px solid var(--accent); border-radius: 8px;
-      color: var(--text); font-size: 11px; font-weight: 800;
-      letter-spacing: 0.8px; cursor: pointer;
+      color: var(--text); font-size: 15px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0; cursor: pointer;
     }
 
-    /* MENU OVERLAY DRAWER INSIDE 320x240 SCREEN */
+    /* MENU OVERLAY DRAWER */
     .rex-menu-drawer {
-      position: absolute; inset: 48px 10px 42px 10px;
-      background: rgba(6, 19, 32, 0.96);
+      position: absolute; inset: 50px 10px 48px 10px;
+      background: rgba(5, 17, 29, 0.96);
       border: 1px solid var(--accent); border-radius: 10px;
-      padding: 10px; display: none; flex-direction: column;
+      padding: 8px; display: none; flex-direction: column;
       justify-content: space-between; z-index: 10;
     }
     .rex-menu-drawer.open { display: flex; }
-    .rex-drawer-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-    }
+    .rex-drawer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .rex-drawer-item {
-      height: 44px; background: var(--btn-inner);
-      border: 1px solid var(--border-inner); border-radius: 8px;
+      height: 36px; background: var(--btn-inner);
+      border: 1px solid var(--accent); border-radius: 8px;
       color: var(--text); font-size: 11px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .rex-drawer-item:active { border-color: var(--accent); }
     .log-line {
       font-family: monospace; font-size: 0.74rem; color: var(--secondary);
       margin-top: 6px; word-break: break-all;
@@ -226,7 +233,6 @@
     <button id="connectBtn" class="primary" onclick="connectRex()">Connect BLE</button>
   </header>
 
-  <!-- UNCLUTTERED 320x240 REX DISPLAY MIRROR -->
   <div class="rex-screen-wrap">
     <div class="rex-screen" id="rexScreen">
       <div class="rex-clock" id="simClock">12:00</div>
@@ -238,24 +244,22 @@
         <div class="rex-net-sub" id="simNetSub">BLE Ready</div>
       </div>
 
-      <!-- Tap or rub REX's face here to pet! -->
       <div class="rex-buddy-stage mood-calm" id="buddyStage" onclick="petRex()" ontouchmove="petRex()">
         <div class="rex-eyes-row" id="eyesRow">
           <div class="rex-eye-unit eye-l">
             <div class="rex-brow"></div>
-            <div class="rex-eye" id="eyeL"></div>
+            <div class="rex-eye" id="eyeL"><div class="rex-pupil"></div></div>
           </div>
           <div class="rex-eye-unit eye-r">
             <div class="rex-brow"></div>
-            <div class="rex-eye" id="eyeR"></div>
+            <div class="rex-eye" id="eyeR"><div class="rex-pupil"></div></div>
           </div>
         </div>
+        <div class="rex-mouth" id="simMouth"></div>
         <div class="pet-heart" id="petHeart">♥ PURR</div>
       </div>
 
-      <!-- Popup Menu Drawer with all 6 options -->
       <div class="rex-menu-drawer" id="rexMenuDrawer">
-        <div style="font-size:10px; color:var(--secondary); font-weight:700; letter-spacing:1px;">REX MENU // SELECT MODULE</div>
         <div class="rex-drawer-grid">
           <div class="rex-drawer-item" onclick="selectMenuOption('SYS')">SYS</div>
           <div class="rex-drawer-item" onclick="selectMenuOption('MODES')">MODES</div>
@@ -264,12 +268,15 @@
           <div class="rex-drawer-item" onclick="selectMenuOption('ALRT')">ALRT</div>
           <div class="rex-drawer-item" onclick="selectMenuOption('SET')">SET</div>
         </div>
+        <button style="padding:5px;font-size:10px;" onclick="toggleRexMenu()">CLOSE</button>
       </div>
 
-      <!-- Clean Bottom Bar -->
       <div class="rex-bottom-bar">
-        <div class="rex-mood-pill" id="simMoodPill">CALM // Tap Buddy to pet</div>
-        <button class="rex-menu-btn" onclick="toggleRexMenu()">MENU</button>
+        <div class="rex-status-card">
+          <div class="rex-status-tag" id="simStatusTag">CALM // PET ME</div>
+          <div class="rex-status-msg" id="simStatusMsg">Hello, Rez. Tap REX to pet.</div>
+        </div>
+        <button class="rex-menu-btn" onclick="toggleRexMenu()" title="Menu">☰</button>
       </div>
     </div>
   </div>
@@ -281,11 +288,11 @@
       <span>IP: <strong id="ipState">—</strong></span>
       <span>Heap: <strong id="heapState">—</strong></span>
     </div>
-    <div class="log-line" id="bleLog">Tap Buddy on the screen above to pet REX, or Connect BLE.</div>
+    <div class="log-line" id="bleLog">Tap REX above to pet & calm down, or Connect BLE.</div>
   </div>
 
   <div class="card">
-    <h2>Pet & Moods (Stays Selected Until Drift or Pet)</h2>
+    <h2>Pet & Moods (All 11 States)</h2>
     <div class="grid-3">
       <button class="primary" onclick="petRex()">♥ Pet REX</button>
       <button onclick="setMood('calm')">Calm</button>
@@ -296,6 +303,9 @@
       <button onclick="setMood('sad')">Sad</button>
       <button onclick="setMood('sleepy')">Sleepy</button>
       <button onclick="setMood('alert')">Alert</button>
+      <button onclick="setMood('curious')">Curious</button>
+      <button onclick="setMood('thinking')">Thinking</button>
+      <button onclick="setMood('studying')">Studying</button>
     </div>
   </div>
 
@@ -320,7 +330,7 @@
   </div>
 
   <div class="card">
-    <h2>Quick Actions & Banner</h2>
+    <h2>Quick Actions & Notification Banner</h2>
     <input id="bannerInput" type="text" placeholder="Custom status or note..." />
     <div class="grid">
       <button onclick="sendBanner('status')">Set Status</button>
@@ -342,15 +352,18 @@
       crimson: { name: 'Crimson Ops',    accent: '#ff3b5c', secondary: '#fda4af', cardInner: '#1a060a', btnInner: '#290a10', borderInner: '#5e1624', text: '#ffe4e6' }
     };
 
-    const MOOD_TEXT = {
-      calm:   'CALM // Watching over you',
-      happy:  'HAPPY // Purring & relaxed!',
-      bored:  'BORED // Looking for something...',
-      angry:  'ANGRY // Grumpy! Pet to calm down',
-      hungry: 'HUNGRY // Need energy snacks...',
-      sad:    'SAD // Feeling a bit lonely...',
-      sleepy: 'SLEEPY // Dozing off... Zzz',
-      alert:  'ALERT // Heads up!'
+    const MOOD_INFO = {
+      calm:     ['CALM // PET ME',   'Watching over you.'],
+      happy:    ['HAPPY // PURRING', 'REX loves the head pats!'],
+      bored:    ['BORED',            'Looking for something to do...'],
+      angry:    ['ANGRY',            'Grumpy! Pet me to calm down.'],
+      hungry:   ['HUNGRY',           'Low energy... need snacks!'],
+      sad:      ['SAD',              'Feeling a bit lonely... tap me.'],
+      sleepy:   ['SLEEPY',           'Dozing off... Zzz'],
+      alert:    ['ALERT',            'Heads up!'],
+      curious:  ['CURIOUS',          'What is that?'],
+      thinking: ['THINKING',         'Processing...'],
+      studying: ['STUDYING',         'Locked in focus mode.']
     };
 
     let currentMood = 'calm';
@@ -359,9 +372,10 @@
 
     function applyMoodVisual(mood) {
       currentMood = mood;
-      const stage = document.getElementById('buddyStage');
-      stage.className = 'rex-buddy-stage mood-' + mood;
-      document.getElementById('simMoodPill').textContent = MOOD_TEXT[mood] || mood.toUpperCase();
+      document.getElementById('buddyStage').className = 'rex-buddy-stage mood-' + mood;
+      const info = MOOD_INFO[mood] || [mood.toUpperCase(), ''];
+      document.getElementById('simStatusTag').textContent = info[0];
+      document.getElementById('simStatusMsg').textContent = info[1];
     }
 
     function setMood(mood) {
@@ -374,21 +388,17 @@
       const now = Date.now();
       lastInteraction = now;
       applyMoodVisual('happy');
-
       const heart = document.getElementById('petHeart');
       heart.classList.add('show');
       setTimeout(() => heart.classList.remove('show'), 900);
-
-      // Throttle BLE packets while rubbing
       if (rxChar && (now - lastPetSent > 600)) {
         lastPetSent = now;
         sendRex({ t: 'rex', cmd: 'pet' });
       }
     }
 
-    // Autonomous random mood drift when idle (every ~22 seconds)
     setInterval(() => {
-      if (Date.now() - lastInteraction < 22000) return;
+      if (Date.now() - lastInteraction < 24000) return;
       lastInteraction = Date.now();
       const pool = ['bored', 'angry', 'hungry', 'sad', 'sleepy'];
       const next = pool[Math.floor(Math.random() * pool.length)];
@@ -396,7 +406,6 @@
       if (rxChar) sendRex({ t: 'rex', cmd: 'emote', arg: next });
     }, 5000);
 
-    // Natural blink + subtle eye glance
     setInterval(() => {
       if (currentMood === 'sleepy') return;
       const eL = document.getElementById('eyeL');
@@ -405,8 +414,8 @@
       eL.classList.add('blink'); eR.classList.add('blink');
       setTimeout(() => {
         eL.classList.remove('blink'); eR.classList.remove('blink');
-        const gx = Math.floor(Math.random() * 17) - 8;
-        const gy = Math.floor(Math.random() * 9) - 4;
+        const gx = Math.floor(Math.random() * 15) - 7;
+        const gy = Math.floor(Math.random() * 7) - 3;
         row.style.transform = `translate(${gx}px, ${gy}px)`;
       }, 140);
     }, 3600);
@@ -417,7 +426,8 @@
 
     function selectMenuOption(opt) {
       document.getElementById('rexMenuDrawer').classList.remove('open');
-      document.getElementById('simMoodPill').textContent = 'MENU // Opened ' + opt;
+      document.getElementById('simStatusTag').textContent = 'MENU // ' + opt;
+      document.getElementById('simStatusMsg').textContent = 'Opened ' + opt + ' module';
       if (rxChar) sendRex({ t: 'rex', cmd: 'status', arg: 'Menu: ' + opt });
     }
 
@@ -454,9 +464,7 @@
     const enc = new TextEncoder();
     const dec = new TextDecoder();
 
-    function logBle(msg) {
-      document.getElementById('bleLog').textContent = msg;
-    }
+    function logBle(msg) { document.getElementById('bleLog').textContent = msg; }
 
     async function connectRex() {
       try {
@@ -489,7 +497,6 @@
               document.getElementById('heapState').textContent = data.heap + ' KB';
               if (data.ssid) document.getElementById('ssidInput').value = data.ssid;
               if (data.theme) applyPreviewTheme(data.theme);
-              if (data.mood) applyMoodVisual(data.mood);
               document.getElementById('simNetSub').textContent = data.wifi ? 'Wi-Fi + BLE' : 'BLE Linked';
             }
           } catch (_) {}
@@ -532,21 +539,24 @@
       const ssid = document.getElementById('ssidInput').value.trim();
       const pass = document.getElementById('passInput').value;
       if (!ssid) return alert('Enter an SSID first.');
-      document.getElementById('simMoodPill').textContent = 'WIFI // Connecting ' + ssid;
+      document.getElementById('simStatusTag').textContent = 'WIFI SAVED';
+      document.getElementById('simStatusMsg').textContent = 'Connecting to ' + ssid;
       sendRex({ t: 'rex', cmd: 'wifi', ssid, pass });
     }
 
     function syncClock() {
       const ts = Math.floor(Date.now() / 1000);
       const tz = Math.round(-new Date().getTimezoneOffset() / 60);
-      document.getElementById('simMoodPill').textContent = 'TIME // Synced with phone';
+      document.getElementById('simStatusTag').textContent = 'TIME SYNC';
+      document.getElementById('simStatusMsg').textContent = 'Clock synced with Galaxy A13';
       sendRex({ t: 'time', ts, tz });
     }
 
     function sendBanner(cmd) {
       const arg = document.getElementById('bannerInput').value.trim();
       if (!arg) return;
-      document.getElementById('simMoodPill').textContent = arg;
+      document.getElementById('simStatusTag').textContent = 'PHONE CMD';
+      document.getElementById('simStatusMsg').textContent = arg;
       sendRex({ t: 'rex', cmd, arg });
     }
   </script>
