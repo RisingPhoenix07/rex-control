@@ -1,0 +1,9 @@
+{
+  "name": "REX Control",
+  "short_name": "REX",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050a0f",
+  "theme_color": "#00e5ff",
+  "icons": []
+}

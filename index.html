@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#00e5ff" />
+  <link rel="manifest" href="manifest.json" />
+  <title>REX Control</title>
+  <style>
+    :root {
+      --bg: #050a0f;
+      --card: #0c1622;
+      --accent: #00e5ff;
+      --text: #e6f7ff;
+      --muted: #7f9bb3;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+      max-width: 480px; margin-inline: auto;
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.3rem; letter-spacing: 1px; color: var(--accent); }
+    .card {
+      background: var(--card); border: 1px solid #182b40; border-radius: 14px;
+      padding: 14px; margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px; font-size: 0.85rem; text-transform: uppercase;
+      letter-spacing: 1px; color: var(--muted);
+    }
+    button {
+      background: #13263a; color: var(--text); border: 1px solid #224263;
+      border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #00131a; border: none; }
+    button.danger { background: #3b1219; border-color: #70202e; color: #ff8095; }
+    button:active { transform: scale(0.98); }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    input {
+      width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 8px;
+      border: 1px solid #224263; background: #071019; color: var(--text);
+      font-size: 0.95rem;
+    }
+    .status-bar {
+      font-size: 0.82rem; color: var(--muted); display: flex;
+      justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>REX // CONTROL</h1>
+    <button id="connectBtn" class="primary" onclick="connectRex()">Connect BLE</button>
+  </header>
+
+  <div class="card">
+    <div class="status-bar">
+      <span>Link: <strong id="bleState">Disconnected</strong></span>
+      <span>Wi-Fi: <strong id="wifiState">—</strong></span>
+      <span>IP: <strong id="ipState">—</strong></span>
+      <span>Heap: <strong id="heapState">—</strong></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>UI Theme</h2>
+    <div class="grid">
+      <button onclick="sendRex({t:'rex',cmd:'theme',arg:'cyan'})">Cyber Cyan</button>
+      <button onclick="sendRex({t:'rex',cmd:'theme',arg:'mint'})">Mint Matrix</button>
+      <button onclick="sendRex({t:'rex',cmd:'theme',arg:'amber'})">Amber Terminal</button>
+      <button onclick="sendRex({t:'rex',cmd:'theme',arg:'crimson'})">Crimson Ops</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Wi-Fi Credentials (Saved to Flash)</h2>
+    <input id="ssidInput" type="text" placeholder="2.4 GHz Wi-Fi SSID" />
+    <input id="passInput" type="password" placeholder="Wi-Fi Password" />
+    <div class="grid">
+      <button class="primary" onclick="saveWifi()">Save & Connect</button>
+      <button onclick="sendRex({t:'rex',cmd:'wifi_reset'})">Reset Default</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Buddy & Quick Actions</h2>
+    <div class="grid">
+      <button onclick="sendRex({t:'rex',cmd:'emote',arg:'happy'})">Happy Emote</button>
+      <button onclick="sendRex({t:'rex',cmd:'emote',arg:'alert'})">Alert Emote</button>
+      <button onclick="syncClock()">Sync Phone Clock</button>
+      <button onclick="sendRex({t:'rex',cmd:'ping'})">Ping REX</button>
+      <button onclick="sendRex({t:'rex',cmd:'get_state'})">Refresh Status</button>
+      <button class="danger" onclick="sendRex({t:'rex',cmd:'reboot'})">Reboot REX</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Send Banner / Note</h2>
+    <input id="bannerInput" type="text" placeholder="Custom status or note..." />
+    <div class="grid">
+      <button onclick="sendBanner('status')">Set Status</button>
+      <button onclick="sendBanner('note')">Push Note</button>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+
+    const NUS_SVC = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+    const NUS_RX  = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+    const NUS_TX  = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+    let rxChar = null;
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+
+    async function connectRex() {
+      try {
+        const dev = await navigator.bluetooth.requestDevice({
+          filters: [{ name: 'REX-WATCH' }],
+          optionalServices: [NUS_SVC]
+        });
+        dev.addEventListener('gattserverdisconnected', () => {
+          document.getElementById('bleState').textContent = 'Disconnected';
+          rxChar = null;
+        });
+        const server = await dev.gatt.connect();
+        const svc = await server.getPrimaryService(NUS_SVC);
+        rxChar = await svc.getCharacteristic(NUS_RX);
+        const txChar = await svc.getCharacteristic(NUS_TX);
+        await txChar.startNotifications();
+        txChar.addEventListener('characteristicvaluechanged', e => {
+          const raw = dec.decode(e.target.value).trim();
+          try {
+            const data = JSON.parse(raw);
+            if (data.t === 'state') {
+              document.getElementById('wifiState').textContent = data.wifi ? data.ssid : 'Offline';
+              document.getElementById('ipState').textContent = data.ip;
+              document.getElementById('heapState').textContent = data.heap + ' KB';
+              if (data.ssid) document.getElementById('ssidInput').value = data.ssid;
+            }
+          } catch (_) {}
+        });
+
+        document.getElementById('bleState').textContent = 'Connected';
+        await sendRex({ t: 'rex', cmd: 'get_state' });
+      } catch (err) {
+        alert('BLE Error: ' + err.message);
+      }
+    }
+
+    async function sendRex(obj) {
+      if (!rxChar) return alert('Tap Connect BLE first.');
+      const payload = enc.encode(JSON.stringify(obj) + '\n');
+      await rxChar.writeValueWithoutResponse(payload);
+    }
+
+    function saveWifi() {
+      const ssid = document.getElementById('ssidInput').value.trim();
+      const pass = document.getElementById('passInput').value;
+      if (!ssid) return alert('Enter an SSID first.');
+      sendRex({ t: 'rex', cmd: 'wifi', ssid, pass });
+    }
+
+    function syncClock() {
+      const ts = Math.floor(Date.now() / 1000);
+      const tz = Math.round(-new Date().getTimezoneOffset() / 60);
+      sendRex({ t: 'time', ts, tz });
+    }
+
+    function sendBanner(cmd) {
+      const arg = document.getElementById('bannerInput').value.trim();
+      if (!arg) return;
+      sendRex({ t: 'rex', cmd, arg });
+    }
+  </script>
+</body>
+</html>
